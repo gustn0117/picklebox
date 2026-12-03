@@ -3,8 +3,11 @@ import { db } from "../../../../lib/db";
 import { getModel, coerceValue } from "../../../../lib/adminModels";
 import { revalidateFor } from "../../../../lib/revalidate";
 import { saveRevision, listRevisions, restorableData } from "../../../../lib/revision";
+import { adminApiDenied } from "../../../../lib/adminGuard";
 
 export async function GET(req, { params }) {
+  const denied = await adminApiDenied();
+  if (denied) return denied;
   const { model, id } = await params;
   const cfg = getModel(model);
   if (!cfg) return NextResponse.json({ error: "unknown model" }, { status: 404 });
@@ -17,6 +20,8 @@ export async function GET(req, { params }) {
 }
 
 export async function PATCH(req, { params }) {
+  const denied = await adminApiDenied();
+  if (denied) return denied;
   const { model, id } = await params;
   const cfg = getModel(model);
   if (!cfg) return NextResponse.json({ error: "unknown model" }, { status: 404 });
@@ -97,6 +102,8 @@ export async function PATCH(req, { params }) {
 }
 
 export async function DELETE(req, { params }) {
+  const denied = await adminApiDenied();
+  if (denied) return denied;
   const { model, id } = await params;
   const cfg = getModel(model);
   if (!cfg) return NextResponse.json({ error: "unknown model" }, { status: 404 });

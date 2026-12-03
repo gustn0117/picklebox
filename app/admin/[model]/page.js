@@ -3,10 +3,12 @@ import { db } from "../../lib/db";
 import { getModel } from "../../lib/adminModels";
 import AdminList from "../components/AdminList";
 import AdminTopbar from "../components/AdminTopbar";
+import { requireAdminPage } from "../../lib/adminGuard";
 
 export const dynamic = "force-dynamic";
 
 export default async function ModelAdmin({ params }) {
+  await requireAdminPage();
   const { model } = await params;
   const cfg = getModel(model);
   if (!cfg) notFound();

@@ -2,12 +2,15 @@ import { NextResponse } from "next/server";
 import { writeFile, mkdir } from "fs/promises";
 import path from "path";
 import crypto from "crypto";
+import { adminApiDenied } from "../../../lib/adminGuard";
 
 const UPLOAD_DIR = process.env.UPLOAD_DIR || "/app/data/uploads";
 const ALLOWED = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif" };
 const MAX = 10 * 1024 * 1024; // 10MB
 
 export async function POST(req) {
+  const denied = await adminApiDenied();
+  if (denied) return denied;
   const form = await req.formData().catch(() => null);
   const file = form && form.get("file");
   if (!file || typeof file === "string") {

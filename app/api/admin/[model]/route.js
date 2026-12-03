@@ -2,8 +2,11 @@ import { NextResponse } from "next/server";
 import { db } from "../../../lib/db";
 import { getModel, coerceValue } from "../../../lib/adminModels";
 import { revalidateFor } from "../../../lib/revalidate";
+import { adminApiDenied } from "../../../lib/adminGuard";
 
 export async function GET(req, { params }) {
+  const denied = await adminApiDenied();
+  if (denied) return denied;
   const { model } = await params;
   const cfg = getModel(model);
   if (!cfg) return NextResponse.json({ error: "unknown model" }, { status: 404 });
@@ -17,6 +20,8 @@ export async function GET(req, { params }) {
 
 // 드래그로 바뀐 순서를 한 번에 저장
 export async function PATCH(req, { params }) {
+  const denied = await adminApiDenied();
+  if (denied) return denied;
   const { model } = await params;
   const cfg = getModel(model);
   if (!cfg) return NextResponse.json({ error: "unknown model" }, { status: 404 });
@@ -33,6 +38,8 @@ export async function PATCH(req, { params }) {
 }
 
 export async function POST(req, { params }) {
+  const denied = await adminApiDenied();
+  if (denied) return denied;
   const { model } = await params;
   const cfg = getModel(model);
   if (!cfg) return NextResponse.json({ error: "unknown model" }, { status: 404 });

@@ -3,10 +3,12 @@ import { db } from "../lib/db";
 import { MODEL_LIST } from "../lib/adminModels";
 import AdminTopbar from "./components/AdminTopbar";
 import Icon from "./components/Icon";
+import { requireAdminPage } from "../lib/adminGuard";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminHome() {
+  await requireAdminPage();
   const counts = {};
   for (const m of MODEL_LIST) {
     try { counts[m.slug] = await db[m.prisma].count(); } catch { counts[m.slug] = 0; }
